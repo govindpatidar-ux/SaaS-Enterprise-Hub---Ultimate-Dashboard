@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Workspace Pro - Welcome</title>
+    <style>
+        /* 🎨 THEME VARIABLES (Default Light Mode) */
+        :root {
+            --bg-body: #f8fafc;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --bg-navbar: #ffffff;
+        }
+
+        /* 🌙 DARK MODE OVERRIDES */
+        [data-theme="dark"] {
+            --bg-body: #0b0f19;
+            --text-main: #f9fafb;
+            --text-muted: #9ca3af;
+            --card-bg: #111827;
+            --border-color: #374151;
+            --bg-navbar: #111827;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* 🌐 TOP NAVIGATION BAR WITH LOGIN BUTTON */
+        .header-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background: var(--bg-navbar);
+            border-bottom: 1px solid var(--border-color);
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+        .logo {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        .nav-buttons {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .nav-buttons a {
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+        .login-btn {
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            background: transparent;
+        }
+        .login-btn:hover {
+            background: var(--bg-body);
+        }
+        .signup-btn {
+            background-color: #3b82f6;
+            color: white !important;
+        }
+        .signup-btn:hover {
+            background-color: #2563eb;
+        }
+
+        /* 🌓 THEME TOGGLE BUTTON STYLE */
+        .theme-toggle-btn {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 9px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        .theme-toggle-btn:hover {
+            background: var(--bg-body);
+        }
+
+        /* 🚀 HERO SECTION */
+        .hero-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .hero-section h1 {
+            font-size: 48px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 20px;
+            line-height: 1.1;
+        }
+        .hero-section p {
+            font-size: 18px;
+            color: var(--text-muted);
+            margin-bottom: 35px;
+            line-height: 1.5;
+        }
+        .cta-box {
+            display: flex;
+            gap: 15px;
+        }
+    </style>
+    <script>
+        // PAGE LOAD HOTE HI DASHBOARD WALI PREFERENCE CHECK KARO
+        const currentTheme = localStorage.getItem("theme") || "light";
+        if (currentTheme === "dark") {
+            document.documentElement.setAttribute("data-theme", "dark");
+        }
+    </script>
+</head>
+<body>
+
+    <!-- 🏢 TOP PUBLIC WEBSITE NAVBAR -->
+    <div class="header-nav">
+        <div class="logo">🏢 Enterprise Workspace Pro</div>
+        <div class="nav-buttons">
+            
+            <!-- 🌓 SAME TOGGLE MODE BUTTON -->
+            <button class="theme-toggle-btn" id="themeToggle" onclick="toggleTheme()">
+                🌙 Dark Mode
+            </button>
+
+            <a href="{% url 'login' %}" class="login-btn">Sign In</a>
+            <a href="{% url 'signup' %}" class="signup-btn">Get Started</a>
+        </div>
+    </div>
+
+    <!-- 🚀 HERO HUB CORE CONTENT -->
+    <div class="hero-section">
+        <h1>The Ultimate Workspace Engine For Modern Teams</h1>
+        <p>Manage allocated project logs, track engineering directory stats, and update live operational sprint tasks inside a single aggregated performance dashboard.</p>
+        
+        <div class="cta-box">
+            <a href="{% url 'login' %}" class="signup-btn" style="text-decoration: none; font-weight: 600; padding: 12px 28px; border-radius: 6px;">
+                Enter Workspace Portal →
+            </a>
+        </div>
+    </div>
+
+    <!-- 💡 TOGGLE BUTTON LOGIC INTERACTIVE JAVASCRIPT -->
+    <script>
+        const btn = document.getElementById("themeToggle");
+        
+        // Initial setup text adjustment based on saved preference
+        if (document.documentElement.getAttribute("data-theme") === "dark") {
+            btn.innerHTML = "☀️ Light Mode";
+        }
+
+        function toggleTheme() {
+            if (document.documentElement.getAttribute("data-theme") === "dark") {
+                document.documentElement.removeAttribute("data-theme");
+                localStorage.setItem("theme", "light");
+                btn.innerHTML = "🌙 Dark Mode";
+            } else {
+                document.documentElement.setAttribute("data-theme", "dark");
+                localStorage.setItem("theme", "dark");
+                btn.innerHTML = "☀️ Light Mode";
+            }
+        }
+    </script>
+</body>
+</html>

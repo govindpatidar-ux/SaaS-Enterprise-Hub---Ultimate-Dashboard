@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SaaS Hub - Ticket #{{ ticket.id }} Audit</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f1f5f9; padding: 30px; color: #0f172a; }
+        .container { max-width: 900px; margin: auto; }
+        .card { background: white; padding: 25px; border-radius: 12px; border-top: 5px solid #2563eb; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 25px; }
+        .grid-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin: 15px 0; background: #f8fafc; padding: 15px; border-radius: 8px; }
+        .badge { padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; display: inline-block; }
+        .badge-mgr { background: rgba(168, 85, 247, 0.15); color: #a855f7; }
+        .badge-dev { background: rgba(59, 130, 246, 0.15); color: #3b82f6; }
+        .comment-box { background: #f8fafc; padding: 15px; border-radius: 8px; margin-bottom: 12px; border: 1px solid #e2e8f0; }
+        textarea { width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #cbd5e1; box-sizing: border-box; resize: vertical; }
+        .btn { padding: 10px 16px; background: #2563eb; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; }
+        .btn:hover { background: #1d4ed8; }
+        .btn-sub { background: #64748b; font-size: 13px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <a href="{% url 'dashboard' %}" style="text-decoration: none; color: #64748b; font-weight: 600;">← Back to Main Control Hub</a>
+    
+    <div class="card" style="margin-top: 15px;">
+        <h2>🎫 [Ticket #{{ ticket.id }}] : {{ ticket.title }}</h2>
+        <p style="color: #475569; line-height: 1.6;">{{ ticket.description }}</p>
+        
+        <div class="grid-meta">
+            <div><small style="color: #94a3b8; display:block;">PROJECT TARGET</small><strong>📁 {{ ticket.project.title }}</strong></div>
+            <div><small style="color: #94a3b8; display:block;">SPRINT TRACK</small><strong>🏃‍♂️ {{ ticket.sprint.name|default:"Ad-hoc Scope" }}</strong></div>
+            <div><small style="color: #94a3b8; display:block;">ASSIGNED OWNER</small><strong>🟢 {{ ticket.assigned_to.user.username|default:"Unassigned Pipeline" }}</strong></div>
+            <div><small style="color: #94a3b8; display:block;">CRITICALITY/STAGE</small><span class="badge badge-dev">{{ ticket.priority }}</span> | <span class="badge badge-mgr">{{ ticket.get_status_display }}</span></div>
+        </div>
+    </div>
+
+    <div class="card" style="border-top-color: #14b8a6;">
+        <h3>📎 Attached Engineering Assets</h3>
+        <ul style="padding-left: 20px; color: #475569;">
+            {% for attachment in attachments %}
+                <li><a href="{{ attachment.file.url }}" target="_blank" style="color: #2563eb;">Asset #{{ attachment.id }}</a> uploaded by {{ attachment.uploaded_by.username }}</li>
+            {% empty %}
+                <p style="color: #94a3b8; font-size: 14px;">No functional specification documents or screenshots uploaded yet.</p>
+            {% endfor %}
+        </ul>
+        
+        <form action="{% url 'add_attachment' ticket.id %}" method="POST" enctype="multipart/form-data" style="margin-top: 15px; display: flex; gap: 10px;">
+            {% csrf_token %}
+            <input type="file" name="attachment_file" required style="font-size: 13px;">
+            <button type="submit" class="btn btn-sub">Push Document Asset</button>
+        </form>
+    </div>
+
+    <div class="card" style="border-top-color: #a855f7;">
+        <h3>💬 Cross-Functional Communications Thread</h3>
+        <div style="margin-bottom: 20px;">
+            {% for comment in comments %}
+                <div class="comment-box">
+                    <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px;">
+                        <span>
+                            <strong>{{ comment.author.username }}</strong>
+                            {% if comment.author.is_manager %}<span class="badge badge-mgr" style="font-size: 10px;">Manager</span>
+                            {% elif comment.author.is_hr %}<span class="badge badge-mgr" style="font-size: 10px; background: #eab308; color: #fff;">HR Admin</span>
+                            {% else %}<span class="badge badge-dev" style="font-size: 10px;">Developer</span>{% endif %}
+                        </span>
+                        <span style="color: #94a3b8;">{{ comment.created_at|date:"M d, Y h:i A" }}</span>
+                    </div>
+                    <p style="margin: 0; font-size: 14px; color: #334155;">{{ comment.comment_text }}</p>
+                </div>
+            {% empty %}
+                <p style="color: #94a3b8; font-size: 14px; padding: 10px 0;">No logs or discussions registered on this sprint task. Start the discussion below!</p>
+            {% endfor %}
+        </div>
+
+        <form action="{% url 'add_comment' ticket.id %}" method="POST">
+            {% csrf_token %}
+            <p><textarea name="comment_text" rows="3" required placeholder="Type operational updates, blockers, or instructions here..."></textarea></p>
+            <button type="submit" class="btn">Dispatch Reply to Thread</button>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

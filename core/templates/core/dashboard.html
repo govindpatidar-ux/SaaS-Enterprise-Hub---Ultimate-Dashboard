@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SaaS Enterprise Hub - Ultimate Dashboard</title>
+    <style>
+        /* 🎨 THEME VARIABLES */
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --bg-navbar: #0f172a;
+            --bg-kanban: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --text-navbar: #ffffff;
+            --border-color: #cbd5e1;
+            --hover-row: #f8fafc;
+            --brand-mgr: #a855f7;
+            --brand-dev: #3b82f6;
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #0f172a;
+            --bg-card: #1e293b;
+            --bg-navbar: #111827;
+            --bg-kanban: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --text-navbar: #f8fafc;
+            --border-color: #475569;
+            --hover-row: #334155;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            margin: 0;
+            padding: 25px;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            transition: all 0.3s ease;
+        }
+
+        /* 🏢 FIXED UPPER NAVBAR */
+        .nav-bar {
+            background-color: var(--bg-navbar);
+            padding: 18px 25px;
+            color: var(--text-navbar);
+            border-radius: 12px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-bar h2 {
+            margin: 0 0 4px 0;
+            font-size: 22px;
+            color: var(--text-navbar);
+            letter-spacing: -0.5px;
+        }
+
+        .user-badge {
+            font-size: 13px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 6px 12px;
+            border-radius: 6px;
+            color: #cbd5e1;
+        }
+
+        .action-links {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .action-links a,
+        .btn-clock {
+            color: white;
+            background-color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 13px;
+            padding: 10px 16px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .action-links a:hover,
+        .btn-clock:hover {
+            background-color: #1d4ed8;
+        }
+
+        .action-links .logout-btn {
+            background-color: transparent;
+            border: 1px solid #ef4444;
+            color: #f87171;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .action-links .logout-btn:hover {
+            background-color: #ef4444;
+            color: white;
+        }
+
+        .action-links .leave-btn {
+            background-color: #eab308;
+            color: #0f172a;
+        }
+
+        .action-links .leave-btn:hover {
+            background-color: #ca8a04;
+        }
+
+        .theme-toggle-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            color: white;
+            padding: 10px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* 📊 ANALYTICS COUNTERS */
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        .stat-card .title {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .stat-card .num {
+            font-size: 28px;
+            font-weight: 700;
+            margin-top: 5px;
+        }
+
+        /* 📄 SAAS PANELS (CARDS) */
+        .card {
+            background: var(--bg-card);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+            border: 1px solid var(--border-color);
+            border-top: 5px solid var(--text-muted);
+        }
+
+        .card h3 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* 📋 TABLES */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th,
+        td {
+            padding: 14px;
+            text-align: left;
+            font-size: 14px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: var(--hover-row);
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 11px;
+        }
+
+        tr:hover {
+            background-color: var(--hover-row);
+        }
+
+        /* 🏷️ BADGES */
+        .badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .badge-mgr {
+            background-color: rgba(168, 85, 247, 0.15);
+            color: #a855f7;
+            border: 1px solid rgba(168, 85, 247, 0.3);
+        }
+
+        .badge-dev {
+            background-color: rgba(59, 130, 246, 0.15);
+            color: #3b82f6;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .badge-todo {
+            background-color: #fef3c7;
+            color: #d97706;
+        }
+
+        .badge-progress {
+            background-color: #dbeafe;
+            color: #2563eb;
+        }
+
+        .badge-done {
+            background-color: #d1fae5;
+            color: #059669;
+        }
+
+        .badge-pending {
+            background-color: #ffedd5;
+            color: #ea580c;
+        }
+
+        .badge-approved {
+            background-color: #dcfce7;
+            color: #16a34a;
+        }
+
+        .badge-rejected {
+            background-color: #fee2e2;
+            color: #dc2626;
+        }
+
+        .status-select {
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-main);
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .hour-input {
+            width: 60px;
+            padding: 5px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-main);
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .btn-action {
+            background: var(--bg-card);
+            color: var(--text-main);
+            padding: 6px 12px;
+            text-decoration: none;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .btn-action:hover {
+            background-color: var(--hover-row);
+        }
+
+        .btn-approve {
+            background-color: #22c55e;
+            color: white;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-approve:hover {
+            background-color: #16a34a;
+        }
+
+        .btn-reject {
+            background-color: #ef4444;
+            color: white;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-reject:hover {
+            background-color: #dc2626;
+        }
+
+        /* 🚀 KANBAN BOARD SYSTEM */
+        .kanban-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .kanban-column {
+            background-color: var(--bg-body);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px dashed var(--border-color);
+        }
+
+        .kanban-column h4 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-size: 14px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .kanban-card {
+            background: var(--bg-card);
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            margin-bottom: 12px;
+            border-left: 4px solid var(--text-muted);
+            transition: transform 0.2s;
+        }
+
+        .kanban-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .kanban-card .proj-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .kanban-card .task-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin: 5px 0;
+        }
+
+        .kanban-card .task-title a {
+            color: var(--text-main);
+            text-decoration: none;
+        }
+
+        .kanban-card .task-title a:hover {
+            color: #2563eb;
+        }
+
+        .kanban-card .task-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .kanban-card .task-hours {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            background: var(--hover-row);
+            padding: 4px 8px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .empty-text {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 20px;
+            font-size: 14px;
+        }
+    </style>
+    <script>
+        const currentTheme = localStorage.getItem("theme") || "light";
+        if (currentTheme === "dark") document.documentElement.setAttribute("data-theme", "dark");
+
+        function handleStatusUpdate(selectEl) {
+            selectEl.form.submit();
+        }
+    </script>
+</head>
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SaaS Enterprise Hub - Ultimate Dashboard</title>
+    <style>
+        /* 🎨 THEME VARIABLES */
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --bg-navbar: #0f172a;
+            --bg-kanban: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --text-navbar: #ffffff;
+            --border-color: #cbd5e1;
+            --hover-row: #f8fafc;
+            --brand-mgr: #a855f7;
+            --brand-dev: #3b82f6;
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #0f172a;
+            --bg-card: #1e293b;
+            --bg-navbar: #111827;
+            --bg-kanban: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --text-navbar: #f8fafc;
+            --border-color: #475569;
+            --hover-row: #334155;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            margin: 0;
+            padding: 25px;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            transition: all 0.3s ease;
+        }
+
+        /* 🏢 FIXED UPPER NAVBAR */
+        .nav-bar {
+            background-color: var(--bg-navbar);
+            padding: 18px 25px;
+            color: var(--text-navbar);
+            border-radius: 12px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-bar h2 {
+            margin: 0 0 4px 0;
+            font-size: 22px;
+            color: var(--text-navbar);
+            letter-spacing: -0.5px;
+        }
+
+        .user-badge {
+            font-size: 13px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 6px 12px;
+            border-radius: 6px;
+            color: #cbd5e1;
+        }
+
+        .action-links {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .action-links a,
+        .btn-clock {
+            color: white;
+            background-color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 13px;
+            padding: 10px 16px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .action-links a:hover,
+        .btn-clock:hover {
+            background-color: #1d4ed8;
+        }
+
+        .action-links .logout-btn {
+            background-color: transparent;
+            border: 1px solid #ef4444;
+            color: #f87171;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .action-links .logout-btn:hover {
+            background-color: #ef4444;
+            color: white;
+        }
+
+        .action-links .leave-btn {
+            background-color: #eab308;
+            color: #0f172a;
+        }
+
+        .action-links .leave-btn:hover {
+            background-color: #ca8a04;
+        }
+
+        .theme-toggle-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            color: white;
+            padding: 10px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* 📊 ANALYTICS COUNTERS */
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        .stat-card .title {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .stat-card .num {
+            font-size: 28px;
+            font-weight: 700;
+            margin-top: 5px;
+        }
+
+        /* 📄 SAAS PANELS (CARDS) */
+        .card {
+            background: var(--bg-card);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+            border: 1px solid var(--border-color);
+            border-top: 5px solid var(--text-muted);
+        }
+
+        .card h3 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* 📋 TABLES */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th,
+        td {
+            padding: 14px;
+            text-align: left;
+            font-size: 14px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: var(--hover-row);
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 11px;
+        }
+
+        tr:hover {
+            background-color: var(--hover-row);
+        }
+
+        /* 🏷️ BADGES */
+        .badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .badge-mgr {
+            background-color: rgba(168, 85, 247, 0.15);
+            color: #a855f7;
+            border: 1px solid rgba(168, 85, 247, 0.3);
+        }
+
+        .badge-dev {
+            background-color: rgba(59, 130, 246, 0.15);
+            color: #3b82f6;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .badge-todo {
+            background-color: #fef3c7;
+            color: #d97706;
+        }
+
+        .badge-progress {
+            background-color: #dbeafe;
+            color: #2563eb;
+        }
+
+        .badge-done {
+            background-color: #d1fae5;
+            color: #059669;
+        }
+
+        .badge-pending {
+            background-color: #ffedd5;
+            color: #ea580c;
+        }
+
+        .badge-approved {
+            background-color: #dcfce7;
+            color: #16a34a;
+        }
+
+        .badge-rejected {
+            background-color: #fee2e2;
+            color: #dc2626;
+        }
+
+        .status-select {
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-main);
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .hour-input {
+            width: 60px;
+            padding: 5px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-main);
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .btn-action {
+            background: var(--bg-card);
+            color: var(--text-main);
+            padding: 6px 12px;
+            text-decoration: none;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .btn-action:hover {
+            background-color: var(--hover-row);
+        }
+
+        .btn-approve {
+            background-color: #22c55e;
+            color: white;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-approve:hover {
+            background-color: #16a34a;
+        }
+
+        .btn-reject {
+            background-color: #ef4444;
+            color: white;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-reject:hover {
+            background-color: #dc2626;
+        }
+
+        /* 🚀 KANBAN BOARD SYSTEM */
+        .kanban-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .kanban-column {
+            background-color: var(--bg-body);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px dashed var(--border-color);
+        }
+
+        .kanban-column h4 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-size: 14px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .kanban-card {
+            background: var(--bg-card);
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            margin-bottom: 12px;
+            border-left: 4px solid var(--text-muted);
+            transition: transform 0.2s;
+        }
+
+        .kanban-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .kanban-card .proj-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .kanban-card .task-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin: 5px 0;
+        }
+
+        .kanban-card .task-title a {
+            color: var(--text-main);
+            text-decoration: none;
+        }
+
+        .kanban-card .task-title a:hover {
+            color: #2563eb;
+        }
+
+        .kanban-card .task-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .kanban-card .task-hours {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            background: var(--hover-row);
+            padding: 4px 8px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .empty-text {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 20px;
+            font-size: 14px;
+        }
+    </style>
+    <script>
+        const currentTheme = localStorage.getItem("theme") || "light";
+        if (currentTheme === "dark") document.documentElement.setAttribute("data-theme", "dark");
+
+        function handleStatusUpdate(selectEl) {
+            selectEl.form.submit();
+        }
+    </script>
+</head>
+
+<body>
+
+    <div class="nav-bar">
+        <div>
+            <h2>Enterprise Hub Core 🚀</h2>
+            <span class="user-badge">User: <strong>{{ current_user.username }}</strong>
+                {% if current_user.is_hr %}(HR Admin){% elif current_user.is_manager %}(Project Manager){% else %}(Core
+                Engineer){% endif %}
+            </span>
+        </div>
+        <div class="action-links">
+            <button class="theme-toggle-btn" id="themeToggle" onclick="toggleTheme()">🌙 Dark Mode</button>
+
+            {% if current_user.is_hr %}
+            <a href="{% url 'create_employee' %}">Onboard New Employee</a>
+            {% endif %}
+            {% if current_user.is_manager %}
+            <a href="{% url 'create_project' %}">+ Start Project</a>
+            <a href="{% url 'create_ticket' %}">+ Assign Ticket</a>
+            {% endif %}
+            {% if not current_user.is_hr and not current_user.is_manager %}
+            <a href="{% url 'apply_leave' %}" class="leave-btn">📅 Request Leave</a>
+            {% endif %}
+
+            <form action="{% url 'logout' %}" method="POST" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn">Sign Out</button>
+            </form>
+        </div>
+    </div>
+
+    {% if messages %}
+    <div style="margin-bottom: 20px;">
+        {% for message in messages %}
+        <div style="padding: 12px 20px; border-radius: 8px; font-weight: 600; font-size: 14px; margin-bottom: 10px; 
+            {% if message.tags == 'success' %} background-color: #d1fae5; color: #065f46; border: 1px solid #a7f3d0;
+            {% else %} background-color: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; {% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="analytics-grid">
+        <div class="stat-card" style="border-left: 4px solid #64748b;"><span class="title">Total Active Talent</span><span class="num">{{ total_emp_count }} Employee</span></div>
+        <div class="stat-card" style="border-left: 4px solid #d97706;"><span class="title">Backlog Pipeline</span><span class="num">{{ global_todo_count }} Tasks</span></div>
+        <div class="stat-card" style="border-left: 4px solid #2563eb;"><span class="title">Active Sprints</span><span class="num">{{ global_progress_count }} Dev</span></div>
+        <div class="stat-card" style="border-left: 4px solid #059669;"><span class="title">Production Shipped</span><span class="num">{{ global_done_count }} Closed</span></div>
+    </div>
+
+    {% if not current_user.is_hr and not current_user.is_manager %}
+    <div class="card" style="border-top-color: #10b981;">
+        <h3>⏱️ Workspace Attendance Engine (Shift: {{ today_date }})</h3>
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+            <div>
+                <p style="margin: 0; font-size: 14px; color: var(--text-muted);">
+                    {% if attendance_today %}
+                    Current Lifecycle State: <strong style="color: #10b981;">{{ attendance_today.get_status_display }}</strong>
+                    [Clock In: {{ attendance_today.clock_in|time:"h:i A" }} | Clock Out: {% if attendance_today.clock_out %}{{ attendance_today.clock_out|time:"h:i A" }}{% else %}Active Sprint Hours{% endif %}]
+                    {% else %}
+                    🔴 Shift Status: Offline. Record factory velocity timestamps to streamline payroll logs.
+                    {% endif %}
+                </p>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                {% if not attendance_today %}
+                <form action="{% url 'clock_in' %}" method="POST">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-clock" style="background-color: #10b981;">Clock In</button>
+                </form>
+                {% elif attendance_today and not attendance_today.clock_out %}
+                <form action="{% url 'clock_out' %}" method="POST">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-clock" style="background-color: #ef4444;">Clock Out</button>
+                </form>
+                {% else %}
+                <button class="btn-clock" style="background-color: #64748b;" disabled>Shift Completed</button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if current_user.is_hr or current_user.is_manager %}
+    <div class="card" style="border-top-color: #ea580c;">
+        <h3>⏳ Corporate Governance: Pending Leave Requests</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Employee</th>
+                    <th>Leave Window</th>
+                    <th>Reason Given</th>
+                    <th>Decision Matrix</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for leave in pending_leaves %}
+                <tr>
+                    <td><strong>{{ leave.employee.user.username }}</strong></td>
+                    <td>{{ leave.start_date }} to {{ leave.end_date }}</td>
+                    <td><i>"{{ leave.reason }}"</i></td>
+                    <td>
+                        {% if leave.status == 'PENDING' %}
+                        {% if current_user.is_hr %}
+                        <a href="{% url 'manage_leave' leave.id 'approve' %}" class="btn-action btn-approve" style="margin-right: 5px;">Approve</a>
+                        <a href="{% url 'manage_leave' leave.id 'reject' %}" class="btn-action btn-reject">Reject</a>
+                        {% else %}
+                        <span class="badge badge-pending">⏳ Pending (Waiting for HR)</span>
+                        {% endif %}
+                        {% else %}
+                        <span class="badge {% if leave.status == 'APPROVED' %}badge-approved{% else %}badge-rejected{% endif %}">
+                            {{ leave.get_status_display }}
+                        </span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="empty-text">No pending leave requests found. High team availability! 🟢</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    {% if current_user.is_hr %}
+    <div class="card" style="border-top-color: #4f46e5;">
+        <h3>💵 Enterprise Financial Pipeline: Employee Payroll Ledger</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Employee</th>
+                    <th>Pay Period</th>
+                    <th>Base Salary</th>
+                    <th>Deductions</th>
+                    <th>Net Payable</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for payroll in all_payrolls %}
+                <tr>
+                    <td><strong>{{ payroll.employee.user.username }}</strong></td>
+                    <td>Month {{ payroll.month }}, {{ payroll.year }}</td>
+                    <td>₹{{ payroll.base_salary }}</td>
+                    <td style="color: #ef4444;">-₹{{ payroll.deductions }}</td>
+                    <td style="color: #10b981; font-weight: 600;">₹{{ payroll.net_payable }}</td>
+                    <td>
+                        <span class="badge {% if payroll.is_paid %}badge-approved{% else %}badge-pending{% endif %}">
+                            {% if payroll.is_paid %}✅ Disbursed{% else %}⏳ Processing{% endif %}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="empty-text">No payroll structures initialized for this session cycle.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card" style="border-top-color: #14b8a6;">
+        <h3>📊 Global Attendance Track Logs</h3>
+        <div style="max-height: 250px; overflow-y: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Resource Identity</th>
+                        <th>Clock In</th>
+                        <th>Clock Out</th>
+                        <th>Ecosystem Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in all_attendance_logs %}
+                    <tr>
+                        <td><strong>{{ log.date }}</strong></td>
+                        <td>{{ log.employee.user.username }} ({{ log.employee.designation }})</td>
+                        <td>{{ log.clock_in|time:"h:i A"|default:"--" }}</td>
+                        <td>{{ log.clock_out|time:"h:i A"|default:"Active Shift" }}</td>
+                        <td>{{ log.get_status_display }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="empty-text">No workspace clock sequences recorded in the ecosystem yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card" style="border-top-color: var(--brand-mgr);">
+        <h3>💼 Management Layer: Project Managers</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Manager Username</th>
+                    <th>Enterprise Email</th>
+                    <th>Corporate Role</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for emp in employees %}
+                {% if emp.user.is_manager %}
+                <tr>
+                    <td><strong>{{ emp.user.username }}</strong></td>
+                    <td>{{ emp.user.email|default:"---" }}</td>
+                    <td><span class="badge badge-mgr">Project Manager</span></td>
+                </tr>
+                {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card" style="border-top-color: var(--brand-dev);">
+        <h3>💻 Engineering Pool: Active Developers</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Developer</th>
+                    <th>Email</th>
+                    <th>Department</th>
+                    <th>Designation</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for emp in employees %}
+                {% if not emp.user.is_manager %}
+                <tr>
+                    <td><strong>{{ emp.user.username }}</strong></td>
+                    <td>{{ emp.user.email|default:"---" }}</td>
+                    <td>{{ emp.department.name|default:"General Bench" }}</td>
+                    <td><span class="badge badge-dev">{{ emp.designation|default:"Active Developer" }}</span></td>
+                </tr>
+                {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    {% if current_user.is_manager %}
+    <div class="card" style="border-top-color: #3b82f6;">
+        <h3>📁 Managed Operations & Ticket Pipelines {% if active_sprint %}(Sprint: {{ active_sprint.name }}){% endif %}</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Project Target</th>
+                    <th>Ticket Info</th>
+                    <th>Assigned Resource</th>
+                    <th>Priority</th>
+                    <th>SaaS Stage</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ticket in all_tickets %}
+                <tr>
+                    <td><strong>{{ ticket.project.title }}</strong></td>
+                    <td>{{ ticket.title }} <br><small style="color: var(--text-muted);">Est: {{ ticket.estimated_hours }}h | Spent: {{ ticket.actual_hours_spent }}h</small></td>
+                    <td>🟢 {{ ticket.assigned_to.user.username|default:"⚠️ Unassigned" }}</td>
+                    <td><strong>{{ ticket.priority }}</strong></td>
+                    <td>
+                        <span class="badge {% if ticket.status == 'TODO' %}badge-todo{% elif ticket.status == 'IN_PROGRESS' %}badge-progress{% else %}badge-done{% endif %}">
+                            {{ ticket.get_status_display }}
+                        </span>
+                    </td>
+                    <td><a href="{% url 'ticket_detail' ticket.id %}" class="btn-action">Auditing</a></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="empty-text">No active sprint tickets dispatched to production yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    {% if not current_user.is_hr and not current_user.is_manager %}
+    <div class="card" style="border-top-color: #ca8a04;">
+        <h3>📅 Personal Leave Ledger</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Requested Interval</th>
+                    <th>Reason</th>
+                    <th>Workflow Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for leave in my_leaves %}
+                <tr>
+                    <td>{{ leave.start_date }} to {{ leave.end_date }}</td>
+                    <td>{{ leave.reason }}</td>
+                    <td>
+                        <span class="badge {% if leave.status == 'PENDING' %}badge-pending{% elif leave.status == 'APPROVED' %}badge-approved{% else %}badge-rejected{% endif %}">
+                            {{ leave.get_status_display }}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" class="empty-text">No leaves filed. Steady sprint velocity maintained! 🚀</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card" style="border-top-color: #f59e0b;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <h3>📥 Personal Workbench: Kanban Agile Board</h3>
+            {% if active_sprint %}
+            <span class="badge badge-progress" style="font-size: 13px; padding: 6px 12px;">🏃‍♂️ Active Sprint: {{ active_sprint.name }}</span>
+            {% else %}
+            <span class="badge badge-todo" style="font-size: 13px; padding: 6px 12px;">⚠️ No Active Sprint Scope</span>
+            {% endif %}
+        </div>
+
+        <div class="kanban-board">
+            <!-- ⏳ COLUMN 1: TO DO -->
+            <div class="kanban-column">
+                <h4>⏳ To Do <span>Backlog</span></h4>
+                {% for ticket in my_tickets %}
+                {% if ticket.status == 'TODO' %}
+                <div class="kanban-card" style="border-left-color: #d97706;">
+                    <span class="proj-title">{{ ticket.project.title }}</span>
+                    <div class="task-title"><a href="{% url 'ticket_detail' ticket.id %}">#{{ ticket.id }} - {{ ticket.title }} 📄</a></div>
+                    <div class="task-desc">{{ ticket.description|truncatewords:10 }}</div>
+                    <div class="task-hours">⏳ Est: {{ ticket.estimated_hours }}h | Spent: {{ ticket.actual_hours_spent }}h</div>
+
+                    <form action="{% url 'update_ticket_status' ticket.id %}" method="POST">
+                        {% csrf_token %}
+                        <select name="status" onchange="handleStatusUpdate(this)" class="status-select">
+                            <option value="TODO" selected>⏳ To Do</option>
+                            <option value="IN_PROGRESS">🚀 In Progress</option>
+                            <option value="DONE">✅ Done</option>
+                        </select>
+                    </form>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+
+            <!-- 🚀 COLUMN 2: IN PROGRESS -->
+            <div class="kanban-column">
+                <h4>🚀 In Progress <span>Active</span></h4>
+                {% for ticket in my_tickets %}
+                {% if ticket.status == 'IN_PROGRESS' %}
+                <div class="kanban-card" style="border-left-color: #2563eb;">
+                    <span class="proj-title">{{ ticket.project.title }}</span>
+                    <div class="task-title"><a href="{% url 'ticket_detail' ticket.id %}">#{{ ticket.id }} - {{ ticket.title }} 📄</a></div>
+                    <div class="task-desc">{{ ticket.description|truncatewords:10 }}</div>
+                    <div class="task-hours">⚙️ Est: {{ ticket.estimated_hours }}h | Logged: {{ ticket.actual_hours_spent }}h</div>
+
+                    <form action="{% url 'update_ticket_status' ticket.id %}" method="POST">
+                        {% csrf_token %}
+                        <select name="status" onchange="handleStatusUpdate(this)" class="status-select">
+                            <option value="TODO">⏳ To Do</option>
+                            <option value="IN_PROGRESS" selected>🚀 In Progress</option>
+                            <option value="DONE">✅ Done</option>
+                        </select>
+                        <div style="margin-top: 8px;">
+                            <label style="font-size: 11px; display:block; color: var(--text-muted);">➕ Log Spent Hours:</label>
+                            <input type="number" step="0.1" name="actual_hours" class="hour-input" value="0.0">
+                            <button type="submit" class="btn-action" style="padding: 3px 8px; font-size: 11px; vertical-align: middle;">Log</button>
+                        </div>
+                    </form>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+
+            <!-- ✅ COLUMN 3: SHIPPED / DONE -->
+            <div class="kanban-column">
+                <h4>✅ Shipped <span>Done</span></h4>
+                {% for ticket in my_tickets %}
+                {% if ticket.status == 'DONE' %}
+                <div class="kanban-card" style="border-left-color: #059669; opacity: 0.8;">
+                    <span class="proj-title">{{ ticket.project.title }}</span>
+                    <div class="task-title"><a href="{% url 'ticket_detail' ticket.id %}">#{{ ticket.id }} - {{ ticket.title }} 📄</a></div>
+                    <div class="task-desc">{{ ticket.description|truncatewords:10 }}</div>
+                    <div class="task-hours">✅ Total Work: {{ ticket.actual_hours_spent }} hrs</div>
+                    <form action="{% url 'update_ticket_status' ticket.id %}" method="POST">
+                        {% csrf_token %}
+                        <select name="status" class="status-select" disabled>
+                            <option value="DONE" selected>✅ Shipped & Locked</option>
+                        </select>
+                    </form>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="card" style="border-top-color: #4f46e5;">
+        <h3>💳 Financial Compensation Ledger (Current Cycle)</h3>
+        {% if current_payroll %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 10px;">
+            <div><span style="font-size: 12px; color: var(--text-muted);">PAY PERIOD</span><br><strong>Month {{ current_payroll.month }}, {{ current_payroll.year }}</strong></div>
+            <div><span style="font-size: 12px; color: var(--text-muted);">BASE SALARY</span><br><strong>₹{{ current_payroll.base_salary }}</strong></div>
+            <div><span style="font-size: 12px; color: var(--text-muted);">DEDUCTIONS (ABSENTS)</span><br><strong style="color: #ef4444;">-₹{{ current_payroll.deductions }}</strong></div>
+            <div><span style="font-size: 12px; color: var(--text-muted);">NET PAYABLE DISBURSEMENT</span><br><strong style="color: #10b981; font-size: 18px;">₹{{ current_payroll.net_payable }}</strong></div>
+            <div><span style="font-size: 12px; color: var(--text-muted);">DISBURSEMENT STATUS</span><br>
+                <span class="badge {% if current_payroll.is_paid %}badge-approved{% else %}badge-pending{% endif %}">
+                    {% if current_payroll.is_paid %}🟢 Paid & Settled{% else %}⏳ Processing Slip{% endif %}
+                </span>
+            </div>
+        </div>
+        {% else %}
+        <p class="empty-text" style="text-align: left; padding: 5px 0;">⏳ Current month payroll ledger has not been generated by HR system protocols yet.</p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <script>
+        const btn = document.getElementById("themeToggle");
+        if (document.documentElement.getAttribute("data-theme") === "dark") btn.innerHTML = "☀️ Light Mode";
+
+        function toggleTheme() {
+            if (document.documentElement.getAttribute("data-theme") === "dark") {
+                document.documentElement.removeAttribute("data-theme");
+                localStorage.setItem("theme", "light");
+                btn.innerHTML = "🌙 Dark Mode";
+            } else {
+                document.documentElement.setAttribute("data-theme", "dark");
+                localStorage.setItem("theme", "dark");
+                btn.innerHTML = "☀️ Light Mode";
+            }
+        }
+    </script>
+</body>
+</html>

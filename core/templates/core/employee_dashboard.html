@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Employee Work Desk</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; margin: 30px; background-color: #f7fafc; }
+        .header { background: #2d3748; color: white; padding: 20px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; }
+        .btn { background: #3182ce; color: white; padding: 8px 12px; text-decoration: none; border-radius: 5px; font-weight: bold; font-size: 14px; }
+        .logout-btn { background: #e74c3c; }
+        .card { background: white; padding: 25px; border-radius: 8px; margin-top: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #e2e8f0; padding: 12px; text-align: left; }
+        th { background: #4a5568; color: white; }
+        .status-select { padding: 6px; border-radius: 4px; border: 1px solid #cbd5e1; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div>
+            <h1>📥 Employee Work Desk</h1>
+            <span>Developer Account: <strong>{{ request.user.username }}</strong></span>
+        </div>
+        <div>
+            <a href="{% url 'logout' %}" class="btn logout-btn">Logout</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>📋 My Sprint Tickets (Assigned to Me)</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Project Mapping</th>
+                    <th>Ticket Title & Context</th>
+                    <th>Task Urgency</th>
+                    <th>Action/Status Control</th>
+                    <th>Audit Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ticket in my_tickets %}
+                <tr>
+                    <td><strong>{{ ticket.project.title }}</strong></td>
+                    <td>
+                        <strong>{{ ticket.title }}</strong><br>
+                        <small style="color: #718096;">{{ ticket.description }}</small>
+                    </td>
+                    <td>{{ ticket.priority }}</td>
+                    <td>
+                        <form action="{% url 'update_ticket_status' ticket.id %}" method="POST" style="margin: 0;">
+    {% csrf_token %}
+    
+    <select name="status" onchange="this.form.submit()" class="status-select" {% if ticket.status == 'done' %}disabled{% endif %}>
+        
+        <option value="todo" {% if ticket.status == 'todo' %}selected{% endif %} {% if ticket.status == 'inprogress' %}disabled{% endif %}>
+            ⏳ To Do
+        </option>
+        
+        <option value="inprogress" {% if ticket.status == 'inprogress' %}selected{% endif %}>
+            🚀 In Progress
+        </option>
+        
+        <option value="done" {% if ticket.status == 'done' %}selected{% endif %}>
+            ✅ Done
+        </option>
+        
+    </select>
+</form>
+                    </td>
+                    <td>
+                        <a href="{% url 'ticket_detail' ticket.id %}" class="btn">🔎 View History</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5">🎉 All clear! No tickets currently assigned to your workbench.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

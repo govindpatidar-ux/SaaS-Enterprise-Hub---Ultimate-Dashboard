@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SaaS Enterprise Hub - Apply Leave</title>
+    <style>
+        /* 🎨 THEME VARIABLES (Dashboard se bilkul match karta hua) */
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #cbd5e1;
+            --brand-leave: #eab308; /* Yellow accents for leave workflows */
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #0f172a;
+            --bg-card: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #475569;
+        }
+
+        body { 
+            font-family: 'Segoe UI', system-ui, sans-serif; 
+            margin: 0; 
+            padding: 40px 20px; 
+            background-color: var(--bg-body); 
+            color: var(--text-main); 
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 80vh;
+        }
+
+        /* 📄 FORM CONTAINER */
+        .form-card { 
+            background: var(--bg-card); 
+            padding: 35px; 
+            border-radius: 12px; 
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); 
+            width: 100%;
+            max-width: 500px;
+            border: 1px solid var(--border-color); 
+            border-top: 6px solid var(--brand-leave); 
+        }
+
+        .form-card h2 { 
+            margin-top: 0; 
+            font-size: 24px; 
+            margin-bottom: 8px; 
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-card p {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        /* 📋 FORM INPUTS & LABELS STYLING */
+        form p {
+            margin-bottom: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        form label {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+        }
+
+        /* Django automatically injects inputs, we target them globally */
+        input[type="date"], textarea, select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-body);
+            color: var(--text-main);
+            font-size: 14px;
+            box-sizing: border-box;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        input[type="date"]:focus, textarea:focus {
+            outline: none;
+            border-color: var(--brand-leave);
+        }
+
+        /* 🚀 ACTION BUTTONS */
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .btn-submit {
+            background-color: var(--brand-leave);
+            color: #0f172a;
+            border: none;
+        }
+
+        .btn-submit:hover {
+            background-color: #ca8a04;
+        }
+
+        .btn-cancel {
+            background-color: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-cancel:hover {
+            background-color: var(--border-color);
+            color: var(--text-main);
+        }
+    </style>
+    <script>
+        // Automatic Theme Sync with Dashboard
+        const currentTheme = localStorage.getItem("theme") || "light";
+        if (currentTheme === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    </script>
+</head>
+<body>
+
+    <div class="form-card">
+        <h2>📅 File Leave Request</h2>
+        <p>Fill out the sprint execution variance protocol (Bhai, chutti ki request dalo).</p>
+        
+        <form method="POST">
+            {% csrf_token %}
+            
+            {{ form.as_p }}
+            
+            <div class="btn-group">
+                <a href="{% url 'dashboard' %}" class="btn btn-cancel">Cancel & Back</a>
+                <button type="submit" class="btn btn-submit">Submit Request 🚀</button>
+            </div>
+        </form>
+    </div>
+
+</body>
+</html>

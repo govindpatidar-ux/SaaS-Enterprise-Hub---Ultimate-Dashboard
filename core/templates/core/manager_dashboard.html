@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Manager Control Center</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; background-color: #f7fafc; }
+        .header { background: #2b6cb0; color: white; padding: 20px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; }
+        .btn { background: #4299e1; color: white; padding: 10px 15px; text-decoration: none; border-radius: 5px; font-weight: bold; }
+        .btn-green { background: #48bb78; }
+        .logout-btn { background: #e74c3c; margin-left: 10px; }
+        .card { background: white; padding: 25px; border-radius: 8px; margin-top: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #e2e8f0; padding: 12px; text-align: left; }
+        th { background: #2d3748; color: white; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div>
+            <h1>📁 Project Manager Dashboard</h1>
+            <span>Welcome back, Manager <strong>{{ request.user.username }}</strong></span>
+        </div>
+        <div>
+            <a href="{% url 'create_project' %}" class="btn btn-green">+ Start Project</a>
+            <a href="{% url 'create_ticket' %}" class="btn">+ Issue Ticket</a>
+            <a href="{% url 'logout' %}" class="btn logout-btn">Logout</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>📁 Tracked Active Projects</h3>
+        <ul>
+            {% for project in my_projects %}
+                <li><strong>{{ project.title }}</strong> — Launch Date: {{ project.created_at|date:"M d, Y" }}</li>
+            {% empty %}
+                <li>No projects assigned to you yet.</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="card">
+        <h3>🎫 Enterprise Tickets Overview</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Project</th>
+                    <th>Task Subject</th>
+                    <th>Assignee</th>
+                    <th>Priority</th>
+                    <th>Work Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ticket in all_tickets %}
+                <tr>
+                    <td><strong>{{ ticket.project.title }}</strong></td>
+                    <td>{{ ticket.title }}</td>
+                    <td>{{ ticket.assigned_to.user.username|default:"⚠️ Not Assigned" }}</td>
+                    <td>{{ ticket.priority }}</td>
+                    <td><strong>{{ ticket.get_status_display }}</strong></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5">No tickets found in registry.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
